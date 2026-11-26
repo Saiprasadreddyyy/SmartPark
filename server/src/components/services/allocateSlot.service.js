@@ -3,6 +3,11 @@ import SlotModel from '../models/slot.model.js';
 import TicketModel from '../models/ticket.model.js';
 import { getNearestSlot, removeSlotFromAvailability } from './redisAvailability.service.js';
 import { emitSlotAllocated } from "../sockets/parking.socket.js";
+import {
+  Gate,
+  VehicleType,
+  TicketStatus
+} from '../constants/enums.js';
 
 async function allocateSlot({ gateId, vehicleType, vehicleNumber, owner ,userId}) {
 
@@ -10,9 +15,13 @@ async function allocateSlot({ gateId, vehicleType, vehicleNumber, owner ,userId}
     throw new Error('Missing required fields');
   }
 
-  if (!['gateA', 'gateB'].includes(gateId)) {
-    throw new Error(`Invalid gate: ${gateId}`);
-  }
+  if (!Object.values(Gate).includes(gateId)) {
+  throw new Error(`Invalid gate: ${gateId}`);
+}
+
+if (!Object.values(VehicleType).includes(vehicleType)) {
+  throw new Error(`Invalid vehicle type: ${vehicleType}`);
+}
 
 
   const result = await getNearestSlot(gateId, vehicleType);
@@ -44,7 +53,7 @@ async function allocateSlot({ gateId, vehicleType, vehicleNumber, owner ,userId}
     gateId,
     vehicleType,
     timestamp: new Date(),
-    status: 'active'
+    status: TicketStatus.ACTIVE
   });
 
 

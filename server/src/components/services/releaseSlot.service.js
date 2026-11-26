@@ -2,13 +2,14 @@ import SlotModel from '../models/slot.model.js';
 import TicketModel from '../models/ticket.model.js';
 import { addSlotToAvailability } from './redisAvailability.service.js';
 import { emitSlotReleased } from "../sockets/parking.socket.js";
+import { TicketStatus } from '../constants/enums.js';
 
 
 async function releaseSlot(ticketId) {
   const ticket =
     await TicketModel.findOne({
       id: ticketId,
-      status: 'active'
+      status: TicketStatus.ACTIVE
     });
 
   if (!ticket) {
@@ -31,7 +32,7 @@ async function releaseSlot(ticketId) {
 
   }
 
-  ticket.status = "completed";
+  ticket.status = TicketStatus.COMPLETED;
 
   ticket.exitTime = new Date();
   await ticket.save();

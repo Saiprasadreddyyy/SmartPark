@@ -2,12 +2,18 @@ import { v4 as uuidv4 } from 'uuid';
 import BillingModel from '../models/billing.schema.js';
 import TicketModel from '../models/ticket.model.js';
 import { releaseSlot } from './releaseSlot.service.js';
+import {
+  VehicleType,
+  TicketStatus,
+  PaymentStatus,
+  PaymentMethod
+} from '../constants/enums.js';
 
 
 const PARKING_RATES = {
-  car: 40,
-  motorbike: 30,
-  large: 60
+  [VehicleType.CAR]: 40,
+  [VehicleType.MOTORBIKE]: 30,
+  [VehicleType.LARGE]: 60
 };
 
 
@@ -58,7 +64,7 @@ async function generateBill(ticketId) {
       throw new Error(`Ticket ${ticketId} not found`);
     }
     
-    if (ticket.status !== 'active') {
+    if (ticket.status !== TicketStatus.ACTIVE){
       throw new Error('Ticket is not active');
     }
     
@@ -80,7 +86,7 @@ async function generateBill(ticketId) {
       amount: charges.amount,
       tax: charges.tax,
       totalAmount: charges.totalAmount,
-      paymentStatus: 'pending'
+      paymentStatus: PaymentStatus.PENDING
     });
     
     await bill.save();
@@ -109,13 +115,13 @@ async function processPayment(billId, paymentMethod) {
         `Bill ${billId} not found`
       );
     }
-    if (bill.paymentStatus === "paid") {
+    if (bill.paymentStatus === PaymentStatus.PAID){
       throw new Error(
         "Bill already paid"
       );
     }
 
-    bill.paymentStatus = "paid";
+    bill.paymentStatus = PaymentStatus.PAID;
     bill.paymentMethod = paymentMethod;
     bill.paidAt = new Date();
 
@@ -204,7 +210,7 @@ async function getAllBills(filters = {}) {
 async function getRevenueStats(startDate, endDate) {
   try {
     const matchStage = {
-      paymentStatus: 'paid'
+      paymentStatus: PaymentStatus.PAID
     };
     
     if (startDate || endDate) {

@@ -1,4 +1,9 @@
 import mongoose from 'mongoose';
+import {
+  VehicleType,
+  PaymentStatus,
+  PaymentMethod
+} from '../constants/enums.js';
 
 const billingSchema = new mongoose.Schema({
   billId: {
@@ -20,7 +25,7 @@ const billingSchema = new mongoose.Schema({
   vehicleType: {
     type: String,
     required: true,
-    enum: ['car', 'motorbike', 'large']
+    enum: Object.values(VehicleType)
   },
   owner: {
     type: String,
@@ -61,12 +66,12 @@ const billingSchema = new mongoose.Schema({
   },
   paymentStatus: {
     type: String,
-    enum: ['pending', 'paid', 'cancelled'],
-    default: 'pending'
+    enum: Object.values(PaymentStatus),
+    default: PaymentStatus.PENDING
   },
   paymentMethod: {
     type: String,
-    enum: ['cash', 'card', 'upi', 'wallet', null],
+    enum: [...Object.values(PaymentMethod), null],
     default: null
   },
   paidAt: {

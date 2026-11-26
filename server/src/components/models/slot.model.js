@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { VehicleType } from '../constants/enums.js';
 
 const slotSchema = new mongoose.Schema({
   id: {
@@ -14,7 +15,7 @@ const slotSchema = new mongoose.Schema({
   type: {
     type: String,
     required: true,
-    enum: ['car', 'motorbike', 'large']
+    enum: Object.values(VehicleType)
   },
   coords: {
     x: { type: Number, required: true },

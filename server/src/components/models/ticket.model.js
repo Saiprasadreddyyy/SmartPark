@@ -1,4 +1,9 @@
 import mongoose from 'mongoose';
+import {
+  VehicleType,
+  Gate,
+  TicketStatus
+} from '../constants/enums.js';
 
 const ticketSchema = new mongoose.Schema({
   id: {
@@ -29,12 +34,12 @@ const ticketSchema = new mongoose.Schema({
   gateId: {
     type: String,
     required: true,
-    enum: ['gateA', 'gateB']
+    enum: Object.values(Gate)
   },
   vehicleType: {
     type: String,
     required: true,
-    enum: ['car', 'motorbike', 'large']
+    enum: Object.values(VehicleType)
   },
   timestamp: {
     type: Date,
@@ -46,8 +51,8 @@ const ticketSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['active', 'completed'],
-    default: 'active'
+    enum: Object.values(TicketStatus),
+    default: TicketStatus.ACTIVE
   }
 }, {
   timestamps: true
