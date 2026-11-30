@@ -25,5 +25,6 @@ export const PaymentMethod = Object.freeze({
   CASH: 'cash',
   CARD: 'card',
   UPI: 'upi',
-  WALLET: 'wallet'
+  WALLET: 'wallet',
+  NET_BANKING: 'net_banking'
 });

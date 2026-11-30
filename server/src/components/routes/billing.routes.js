@@ -10,10 +10,16 @@ import {
 
 import {authMiddleware} from "../middleware/auth.middleware.js";
 import { adminMiddleware } from '../middleware/admin.middleware.js';
+import { validate } from '../middleware/validation.middleware.js';
 
-BillingRouter.post('/generate', authMiddleware ,generateBillController);
+import {
+  generateBillSchema,
+  processPaymentSchema
+} from '../../validations/billing.validation.js';
 
-BillingRouter.post('/payment', authMiddleware ,processPaymentController);
+BillingRouter.post('/generate', authMiddleware ,validate(generateBillSchema),generateBillController);
+
+BillingRouter.post('/payment', authMiddleware ,validate(processPaymentSchema),processPaymentController);
 
 BillingRouter.get('/ticket/:ticketId', authMiddleware, getBillController);
 

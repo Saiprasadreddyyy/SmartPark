@@ -2,23 +2,17 @@ import SlotModel from '../models/slot.model.js';
 import TicketModel from '../models/ticket.model.js';
 import { addSlotToAvailability } from './redisAvailability.service.js';
 import { emitSlotReleased } from "../sockets/parking.socket.js";
-import { TicketStatus } from '../constants/enums.js';
+import TicketStateFactory from '../states/ticket/ticketState.factory.js';
 
 
 async function releaseSlot(ticketId) {
-  const ticket =
-    await TicketModel.findOne({
-      id: ticketId,
-      status: TicketStatus.ACTIVE
-    });
+  const ticket = await TicketModel.findOne({
+    id: ticketId
+});
 
-  if (!ticket) {
-
-    throw new Error(
-      `Ticket ${ticketId} not found or already completed`
-    );
-
-  }
+if (!ticket) {
+    throw new Error(`Ticket ${ticketId} not found`);
+}
   const slotId = ticket.slotId;
   const slot =
     await SlotModel.findOne({
@@ -32,10 +26,9 @@ async function releaseSlot(ticketId) {
 
   }
 
-  ticket.status = TicketStatus.COMPLETED;
+ const ticketState = TicketStateFactory.createState(ticket);
 
-  ticket.exitTime = new Date();
-  await ticket.save();
+await ticketState.complete();
 
   slot.occupied = false;
 

@@ -89,11 +89,11 @@ if (redisConnection) {
     console.log("🔄 Redis reconnecting...");
   });
   
-  redis.connect().catch(err => {
-    console.error('❌ Failed to connect to Redis:', err.message);
-    console.log('⚠️ Continuing without Redis - using MongoDB fallback');
-    isRedisAvailable = false;
-  });
+  // redis.connect().catch(err => {
+  //   console.error('❌ Failed to connect to Redis:', err.message);
+  //   console.log('⚠️ Continuing without Redis - using MongoDB fallback');
+  //   isRedisAvailable = false;
+  // });
 } else {
   console.warn('⚠️ No Redis configuration found (REDIS_TOKEN or REDIS_URL)');
   console.warn('⚠️ System will work with MongoDB only (slower performance)');
@@ -133,12 +133,25 @@ export async function pingRedis() {
   if (!redis || redis.status === 'mock') {
     return false;
   }
-  
+
   try {
+    // Connect only if Redis has not been connected yet
+    if (redis.status === 'wait') {
+      await redis.connect();
+    }
+
+    // Verify that Redis is responding
     await redis.ping();
+
+    isRedisAvailable = true;
+    console.log('✅ Redis ping successful');
+
     return true;
+
   } catch (error) {
     console.error('❌ Redis ping failed:', error.message);
+
+    isRedisAvailable = false;
     return false;
   }
 }

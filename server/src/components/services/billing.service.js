@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import BillingModel from '../models/billing.schema.js';
 import TicketModel from '../models/ticket.model.js';
 import { releaseSlot } from './releaseSlot.service.js';
+import PaymentFactory from '../strategies/payment/payment.factory.js';
 import {
   VehicleType,
   TicketStatus,
@@ -101,54 +102,51 @@ async function generateBill(ticketId) {
   }
 }
 
+
 async function processPayment(billId, paymentMethod) {
-
   try {
-
-    const bill = await BillingModel.findOne({
-      billId
-    });
+    const bill = await BillingModel.findOne({ billId });
 
     if (!bill) {
-
-      throw new Error(
-        `Bill ${billId} not found`
-      );
-    }
-    if (bill.paymentStatus === PaymentStatus.PAID){
-      throw new Error(
-        "Bill already paid"
-      );
+      throw new Error(`Bill ${billId} not found`);
     }
 
+    if (bill.paymentStatus === PaymentStatus.PAID) {
+      throw new Error('Bill already paid');
+    }
+
+    // Factory selects the appropriate payment strategy
+    const paymentStrategy = PaymentFactory.createPayment(paymentMethod);
+
+    // Strategy processes the payment
+    const paymentResult = await paymentStrategy.pay(bill.totalAmount);
+
+    if (!paymentResult.success) {
+      throw new Error('Payment failed');
+    }
+
+    // Update billing record
     bill.paymentStatus = PaymentStatus.PAID;
     bill.paymentMethod = paymentMethod;
     bill.paidAt = new Date();
 
     await bill.save();
-    const releaseResult =
-      await releaseSlot(
-        bill.ticketId
-      );
+
+    // Release parking slot after successful payment
+    const releaseResult = await releaseSlot(bill.ticketId);
 
     return {
-
       bill: bill.toObject(),
       release: releaseResult,
-      message:
-      "Payment successful and vehicle exited"
-
+      message: 'Payment successful and vehicle exited'
     };
 
-  } catch(error) {
-    console.error(
-      "Error processing payment:",
-      error
-    );
+  } catch (error) {
+    console.error('Error processing payment:', error);
     throw error;
   }
-
 }
+
 
 async function getBillByTicket(ticketId) {
   try {
