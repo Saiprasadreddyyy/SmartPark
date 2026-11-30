@@ -193,7 +193,7 @@ export default function Login() {
   >
     {loading ? (
       <>
-        <div style = {{}} className="h-8 w-40 animate-spin rounded-full border-4 border-black  text-[10px] border-t-transparent" />
+      <span className="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-black/30 border-t-black" />
         Signing In...
       </>
     ) : (
@@ -224,4 +224,5 @@ export default function Login() {
 
     </div>
   );
+
 }
